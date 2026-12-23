@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DISCO NOISE</title>
+<meta name="description" content="Vinyl noise to play next to your music. Drop the needle and hear both.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='16' fill='%23141312'/%3E%3Ccircle cx='16' cy='16' r='6.5' fill='%23e8451f'/%3E%3Ccircle cx='16' cy='16' r='1.5' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@50..150,400..900&family=Instrument+Sans:wght@400;600&family=Reenie+Beanie&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--sleeve:#93c7ab;--label:#e8451f;--lacquer:#141312;--ink:#1a1714;--stamp:#33279b;--paper:#f1f2ea}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100svh;background:var(--sleeve);color:var(--ink);font:16px/1.5 'Instrument Sans',system-ui,sans-serif;overflow-x:clip;transition:background .5s;
+display:grid;grid-template:"head deck" auto "ctl deck" auto/minmax(0,5fr) minmax(0,6fr);align-content:center;column-gap:clamp(24px,4vw,72px);padding:24px max(4vw,16px)}
+header{grid-area:head;align-self:end}
+.controls{grid-area:ctl}
+h1{font:900 clamp(48px,min(7.6vw,15svh),132px)/.86 Anybody,'Arial Black',sans-serif;font-stretch:150%;letter-spacing:-.03em;margin:0}
+header p{font-size:18px;margin:20px 0 24px;max-width:36ch}
+button,input{font:inherit;color:inherit}
+.field{display:block;font-weight:600;margin-bottom:18px}
+.field input{display:block;width:100%;max-width:420px;background:none;border:0;border-bottom:3px solid;border-radius:0;padding:2px 0;font:44px/1.1 'Reenie Beanie',cursive;color:var(--stamp)}
+.row{display:flex;flex-wrap:wrap;gap:10px}
+button{cursor:pointer;background:var(--lacquer);color:var(--paper);border:0;border-radius:0;padding:12px 18px;font-weight:600;min-height:46px}
+button:hover{background:#3a3632}
+#play{min-width:9.6em}
+button.alt{background:none;color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}
+button.alt:hover{background:var(--ink);color:var(--paper)}
+:focus-visible{outline:3px solid var(--stamp);outline-offset:3px}
+.knobs{display:grid;grid-template-columns:3.6em minmax(0,345px);gap:8px 14px;margin-top:22px;align-items:center;font-weight:600}
+input[type=range]{width:100%;accent-color:var(--lacquer);height:28px;margin:0}
+.deck{grid-area:deck;align-self:center;justify-self:center;position:relative;aspect-ratio:250/220;width:min(100%,calc((100svh - 48px)*1.136))}
+.plate,.plate canvas{position:absolute;left:0;top:0;width:100%;height:100%}
+.plate{width:88%;border-radius:50%;cursor:pointer}
+.deck svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media(max-width:820px){body{grid-template:"head" auto "deck" auto "ctl" auto/minmax(0,1fr);row-gap:20px}h1{font-size:min(17vw,110px)}header p{margin:14px 0 0}.deck{width:min(100%,560px)}}
+@media(prefers-reduced-motion:reduce){body{transition:none}}
+</style>
+</head>
+<body>
+<header><h1>DISCO<br>NOISE</h1><p>Play your music anywhere. Drop the needle here. Hear both.</p></header>
+<div class="deck">
+<div class="plate" id="plate" title="Click the grooves to place the needle"><canvas id="base" width="1320" height="1320"></canvas><canvas id="spin" width="1320" height="1320"></canvas></div>
+<svg viewBox="-110 -110 250 220" aria-hidden="true"><circle cx="112" cy="-78" r="17" fill="#1a1714"/><circle cx="112" cy="-78" r="11" fill="#d5d6cf"/><g id="arm"><path d="M-26 0H112L132 0" stroke="#1a1714" stroke-opacity=".25" stroke-width="4" transform="translate(2 3)"/><path d="M-26 0H116" stroke="#e9eae3" stroke-width="3.4"/><rect x="-32" y="-7" width="17" height="14" fill="#1a1714"/><path d="M112-5h16l6 3v4l-6 3h-16z" fill="var(--label)"/></g><circle cx="112" cy="-78" r="4" fill="#1a1714"/></svg>
+</div>
+<main class="controls">
+<label class="field">What are you playing?<input id="name" maxlength="28" autocomplete="off" spellcheck="false"></label>
+<div class="row"><button id="play">Drop the needle</button><button id="flip" class="alt">Flip to side B</button></div>
+<div class="knobs"><label for="dust">Dust</label><input type="range" id="dust" max="100" value="55"><label for="wear">Wear</label><input type="range" id="wear" max="100" value="40"><label for="hum">Hum</label><input type="range" id="hum" max="100" value="30"></div>
+<p class="sr" role="status" id="status"></p>
+</main>
+<script src="disco.js"></script>
+</body>
+</html>

@@ -2,11 +2,13 @@
 const SIDE=20*60;              // seconds per side
 const OUTER=92,INNER=44,LOCK=42,REST=118; // needle radius, in SVG units (disc radius = 96)
 const $=i=>document.getElementById(i),TAU=Math.PI*2,REV=1.8,STYLUS=.57 /* angle where the needle touches */;
+let sleeves=Object.create(null); // colours chosen by hand: album name -> index in THEMES
+const THEME_NAMES=['Mint','Salmon','Mustard','Sky','Lilac','Manila'];
 const THEMES=[['#93c7ab','#e8451f','#1a1714'],['#f2a48f','#1f3fbf','#fff'],['#e3b23c','#7a1f3d','#fff'],['#9cc3e6','#f4c430','#1a1714'],['#c3b1e1','#0f6b4f','#fff'],['#d9c7a0','#ee7fb0','#1a1714']];
 const hash=s=>{let h=2166136261;for(const c of s.trim().toLowerCase())h=Math.imul(h^c.codePointAt(0),16777619);h^=h>>>15;h=Math.imul(h,0x85ebca6b);return(h^h>>>13)>>>0};
 const rng=a=>()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 // a record = seed -> sleeve, tracks and scratches. Both sides share the sleeve.
-function record(name,side){const root=hash(name),seed=side=='B'?hash(name+' / side b'):root,r=rng(seed),theme=THEMES[root%6],scr=[],gaps=[];
+function record(name,side){const root=hash(name),seed=side=='B'?hash(name+' / side b'):root,r=rng(seed),theme=THEMES[sleeves[name.toLowerCase()]??root%THEMES.length],scr=[],gaps=[];
   for(let i=0,n=3+r()*4|0;i<n;i++)scr.push({a:r()*TAU,r0:.5+r()*.25,len:.06+r()*.2,skew:(r()-.5)*.35,amp:.35+r()*.65});
   for(let x=.88;x>.52;x-=.07+r()*.08)gaps.push(x);
   return{name,side,seed,theme,scr,gaps}}
@@ -76,9 +78,13 @@ const toggle=()=>{if(!busy)playing?lift():drop()};
 function show(){drawSpin($('spin'),rec,runout?'turn me over   turn me over':'');
   $('play').textContent=playing?'Lift the needle':'Drop the needle';$('flip').textContent='Flip to side '+(side=='A'?'B':'A');
   $('status').textContent=runout?`Side ${side} is over. Flip the record.`:playing?`Playing side ${side}`:''}
-function load(){rec=record($('name').value.trim()||'untitled',side);const s=document.documentElement.style;s.setProperty('--sleeve',rec.theme[0]);s.setProperty('--label',rec.theme[1]);
+function paint(){const s=document.documentElement.style;s.setProperty('--sleeve',rec.theme[0]);s.setProperty('--label',rec.theme[1]);
+  [...$('sleeves').children].forEach((b,i)=>b.setAttribute('aria-pressed',THEMES[i]==rec.theme))}
+// pick a sleeve for this album; picking the chosen one again goes back to the album's own colour
+function pick(i){const k=rec.name.toLowerCase();if(sleeves[k]===i)delete sleeves[k];else sleeves[k]=i;rec.theme=record(rec.name,side).theme;paint();show();store.set()}
+function load(){rec=record($('name').value.trim()||'untitled',side);paint();
   drawBase($('base'),rec);show();if(playing){pos=now();startLoops();mix()}}
-const store={get(){try{return JSON.parse(localStorage.discoNoise)||{}}catch{return{}}},set(){try{localStorage.discoNoise=JSON.stringify(Object.fromEntries(['name','dust','wear','hum'].map(k=>[k,$(k).value])))}catch{}}};
+const store={get(){try{return JSON.parse(localStorage.discoNoise)||{}}catch{return{}}},set(){try{localStorage.discoNoise=JSON.stringify({...Object.fromEntries(['name','dust','wear','hum'].map(k=>[k,$(k).value])),sleeves})}catch{}}};
 $('play').onclick=toggle;$('flip').onclick=flip;
 $('plate').onclick=e=>{if(busy)return;const b=$('plate').getBoundingClientRect(),r=Math.hypot(e.clientX-b.x-b.width/2,e.clientY-b.y-b.height/2)/b.width*220;
   if(r<33)toggle();else if(r<=96)drop((OUTER-r)/(OUTER-INNER)*SIDE)};
@@ -92,6 +98,7 @@ function frame(){if(playing){const lag=ac.outputLatency||0;ang=Math.max(0,ac.cur
   const D=Math.hypot(112,78),L=132,al=Math.acos((D*D+L*L-armR*armR)/(2*D*L));
   $('arm').setAttribute('transform',`translate(112 -78) rotate(${(Math.atan2(78,-112)-al)*180/Math.PI})`);
   $('spin').style.transform=`rotate(${calm.matches?0:ang}deg)`;requestAnimationFrame(frame)}
-const saved=store.get();$('name').value=saved.name??'Clube da Esquina';for(const k of['dust','wear','hum'])if(saved[k]!=null)$(k).value=saved[k];
+THEMES.forEach(([sl,lb],i)=>{const b=document.createElement('button');b.style.cssText=`--s:${sl};--l:${lb}`;b.title=THEME_NAMES[i];b.setAttribute('aria-label',THEME_NAMES[i]);b.onclick=()=>pick(i);$('sleeves').append(b)});
+const saved=store.get();sleeves=Object.assign(Object.create(null),saved.sleeves);$('name').value=saved.name??'Clube da Esquina';for(const k of['dust','wear','hum'])if(saved[k]!=null)$(k).value=saved[k];
 load();frame();
 Promise.all(['900 40px Anybody','40px "Reenie Beanie"','600 40px "Instrument Sans"'].map(f=>document.fonts.load(f))).then(show,()=>{});

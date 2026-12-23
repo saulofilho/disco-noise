@@ -29,6 +29,10 @@ button.alt{background:none;color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink
 button.alt:hover{background:var(--ink);color:var(--paper)}
 :focus-visible{outline:3px solid var(--stamp);outline-offset:3px}
 .knobs{display:grid;grid-template-columns:3.6em minmax(0,345px);gap:8px 14px;margin-top:22px;align-items:center;font-weight:600}
+.sleeves{display:flex;gap:9px;padding-top:6px}
+.sleeves button{flex:0 1 42px;aspect-ratio:1;min-height:0;padding:0;background:radial-gradient(circle,var(--l) 30%,var(--s) 32%);box-shadow:inset 0 0 0 2px var(--ink)}
+.sleeves button:hover{transform:translateY(-3px)}
+.sleeves button[aria-pressed=true]{box-shadow:inset 0 0 0 5px var(--ink)}
 input[type=range]{width:100%;accent-color:var(--lacquer);height:28px;margin:0}
 .deck{grid-area:deck;align-self:center;justify-self:center;position:relative;aspect-ratio:250/220;width:min(100%,calc((100svh - 48px)*1.136))}
 .plate,.plate canvas{position:absolute;left:0;top:0;width:100%;height:100%}
@@ -48,7 +52,7 @@ input[type=range]{width:100%;accent-color:var(--lacquer);height:28px;margin:0}
 <main class="controls">
 <label class="field">What are you playing?<input id="name" maxlength="28" autocomplete="off" spellcheck="false"></label>
 <div class="row"><button id="play">Drop the needle</button><button id="flip" class="alt">Flip to side B</button></div>
-<div class="knobs"><label for="dust">Dust</label><input type="range" id="dust" max="100" value="55"><label for="wear">Wear</label><input type="range" id="wear" max="100" value="40"><label for="hum">Hum</label><input type="range" id="hum" max="100" value="30"></div>
+<div class="knobs"><label for="dust">Dust</label><input type="range" id="dust" max="100" value="55"><label for="wear">Wear</label><input type="range" id="wear" max="100" value="40"><label for="hum">Hum</label><input type="range" id="hum" max="100" value="30"><span id="sl">Sleeve</span><div class="sleeves" id="sleeves" role="group" aria-labelledby="sl"></div></div>
 <p class="sr" role="status" id="status"></p>
 </main>
 <script src="disco.js"></script>

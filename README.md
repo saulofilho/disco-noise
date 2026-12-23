@@ -6,6 +6,7 @@ Vinyl noise to play next to your music. Start a track in Spotify (or anywhere el
 - **You hear what you see.** Each scratch clicks as it passes the needle, once per turn: every 1.8 seconds, at 33⅓ rpm.
 - **A side lasts 20 minutes.** Then the needle stays in the locked groove until you flip the record. Side B has different scratches.
 - **Dust, Wear, Hum.** Crackle, surface hiss and motor rumble.
+- **Sleeve.** Pick another colour for the album you are playing. It is remembered for that album; click it again to go back to the album's own colour.
 
 Click the grooves to place the needle, or the label to drop and lift it. The space bar does the same.
 
